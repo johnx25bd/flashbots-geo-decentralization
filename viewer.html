@@ -94,6 +94,16 @@
         <option value="50">50</option>
       </select>
     </label>
+    <label>Projection
+      <select id="projectionSelect">
+        <option value="3d">3D Globe</option>
+        <option value="naturalearth">Natural Earth</option>
+        <option value="equirectangular">Equirectangular</option>
+        <option value="mercator">Mercator</option>
+        <option value="robinson">Robinson</option>
+        <option value="orthographic">Orthographic</option>
+      </select>
+    </label>
     <input id="slider" type="range" min="0" max="0" step="1" value="0"/>
     <button id="theme">🌓 Theme</button>
   </div>
@@ -134,7 +144,8 @@ function readSettings() {
     step: 1,
     autoplay: false,
     decimation: 5,    // border decimation
-    density_radius: 0.2
+    density_radius: 0.2,
+    projection: 'naturalearth'  // '3d'|'naturalearth'|'mercator'|'robinson'|'orthographic'|'equirectangular'
   };
   const fromQS = {
     dataset: qs.get('dataset') || "data.json",
@@ -142,7 +153,8 @@ function readSettings() {
     step: qs.get('step') ? Number(qs.get('step')) : undefined,
     autoplay: qs.get('autoplay') ? (qs.get('autoplay') === 'true') : undefined,
     decimation: qs.get('decimation') ? Number(qs.get('decimation')) : undefined,
-    density_radius: qs.get('radius') ? Number(qs.get('radius')) : undefined
+    density_radius: qs.get('radius') ? Number(qs.get('radius')) : undefined,
+    projection: qs.get('projection') || undefined
   };
   return Object.assign(base, ls || {}, fromQS);
 }
@@ -214,6 +226,11 @@ function latlonToXYZ(latDeg, lonDeg) {
   const theta = lonDeg * Math.PI / 180;
   return [Math.cos(phi) * Math.cos(theta), Math.cos(phi) * Math.sin(theta), Math.sin(phi)];
 }
+function xyzToLatLon(x, y, z) {
+  const lat = Math.asin(z) * 180 / Math.PI;
+  const lon = Math.atan2(y, x) * 180 / Math.PI;
+  return [lat, lon];
+}
 function decimate(coords, step) {
   if (step <= 1) return coords;
   const out = [];
@@ -265,7 +282,72 @@ async function loadWorldBorders() {
 /* ============================
    Plot builders
    ============================ */
-function drawGlobe(i) {
+function drawMap2D(i) {
+  const { slots, meta } = DATA;
+  const pts  = (slots.points_xyz[i] || []);
+  const dens = (slots.density[i]    || []);
+  const rels = (slots.info_positions[i] || []);
+  const relayNames = meta.names || [];
+
+  // Convert XYZ to lat/lon
+  const latLons = pts.map(p => xyzToLatLon(p[0], p[1], p[2]));
+  const lats = latLons.map(ll => ll[0]);
+  const lons = latLons.map(ll => ll[1]);
+
+  const validators = {
+    type: 'scattergeo', mode: 'markers',
+    lat: lats, lon: lons,
+    marker: {
+      size: 4,
+      color: dens,
+      colorscale: dark ? 'Plasma' : 'Viridis',
+      showscale: true,
+      colorbar: {
+        title: 'Local Density', x: 1.02, len: 0.7,
+        titlefont: { color: dark ? '#f0f0f0' : '#0b1220' },
+        tickfont:  { color: dark ? '#f0f0f0' : '#0b1220' }
+      }
+    },
+    name: 'Validators'
+  };
+
+  const traces = [validators];
+
+  if (rels.length) {
+    const relLatLons = rels.map(r => xyzToLatLon(r[0], r[1], r[2]));
+    traces.push({
+      type: 'scattergeo', mode: 'markers+text',
+      lat: relLatLons.map(ll => ll[0]),
+      lon: relLatLons.map(ll => ll[1]),
+      marker: { size: 10, color: 'red', symbol: 'diamond', line: { color: 'black', width: 1 } },
+      text: relayNames, textposition: 'top center', name: 'Info Sources'
+    });
+  }
+
+  const layout = {
+    ...plotlyTheme(dark, 'Geo Tracker', ''),
+    margin: { l: 15, r: 120, b: 20, t: 40 },
+    geo: {
+      projection: { type: SETTINGS.projection },
+      bgcolor: dark ? '#1e1e1e' : 'rgba(255,255,255,0.7)',
+      showland: true,
+      landcolor: dark ? '#2a2a2a' : '#e8e8e8',
+      showocean: true,
+      oceancolor: dark ? '#1a1a1a' : '#cfe2f3',
+      showcountries: true,
+      countrycolor: dark ? '#444444' : '#999999',
+      coastlinecolor: dark ? '#555555' : '#888888',
+      showlakes: true,
+      lakecolor: dark ? '#1a1a1a' : '#cfe2f3'
+    },
+    showlegend: true,
+    legend: { x: 0.02, y: 0.98, bgcolor: dark ? 'rgba(45,45,45,0.7)' : 'rgba(255,255,255,0.7)' }
+  };
+
+  Plotly.newPlot('globe', traces, layout, { displaylogo: false, responsive: true });
+}
+
+function drawGlobe3D(i) {
   const { slots, meta } = DATA;
   const pts  = (slots.points_xyz[i] || []);
   const dens = (slots.density[i]    || []);
@@ -328,6 +410,14 @@ function drawGlobe(i) {
   };
 
   Plotly.newPlot('globe', traces, layout, { displaylogo: false, responsive: true });
+}
+
+function drawGlobe(i) {
+  if (SETTINGS.projection === '3d') {
+    drawGlobe3D(i);
+  } else {
+    drawMap2D(i);
+  }
 }
 
 function drawLine(divId, x, y, title, yTitle='') {
@@ -423,6 +513,10 @@ function tick() {
 document.getElementById('play').onclick  = () => { playing = true;  };
 document.getElementById('pause').onclick = () => { playing = false; };
 document.getElementById('step').onchange = (e) => { stepSize = parseInt(e.target.value, 10) || 1; };
+document.getElementById('projectionSelect').onchange = (e) => {
+  SETTINGS.projection = e.target.value;
+  drawAll();
+};
 document.getElementById('theme').onclick = () => {
   dark = !dark;
   document.documentElement.classList.toggle('dark', dark);
@@ -440,6 +534,9 @@ document.getElementById('slider').oninput = (e) => {
 (async function boot() {
   // Apply initial theme class
   document.documentElement.classList.toggle('dark', dark);
+
+  // Initialize projection selector
+  document.getElementById('projectionSelect').value = SETTINGS.projection;
 
   await loadData();
   await loadWorldBorders();

@@ -213,6 +213,17 @@ To make these results accessible without requiring users to re-run large experim
             <label class="label" for="radius">Density radius</label>
             <input id="radius" type="number" step="0.01" min="0.01" max="3" value="0.20"/>
           </div>
+          <div class="item sm-3">
+            <label class="label" for="projection">Projection</label>
+            <select id="projection">
+              <option value="3d">3D Globe</option>
+              <option value="naturalearth" selected>Natural Earth</option>
+              <option value="equirectangular">Equirectangular</option>
+              <option value="mercator">Mercator</option>
+              <option value="robinson">Robinson</option>
+              <option value="orthographic">Orthographic</option>
+            </select>
+          </div>
         </div>
 
         <div class="cta">
@@ -244,7 +255,8 @@ To make these results accessible without requiring users to re-run large experim
       step:    parseInt(document.getElementById('step').value || '1', 10),
       autoplay: document.querySelector('input[name="autoplay"]:checked').value === 'on',
       decimation: parseInt(document.getElementById('decim').value || '5', 10),
-      density_radius: parseFloat(document.getElementById('radius').value || '0.20')
+      density_radius: parseFloat(document.getElementById('radius').value || '0.20'),
+      projection: document.getElementById('projection').value
     };
     try { localStorage.setItem('app_settings', JSON.stringify(settings)); } catch (_) {}
     const params = new URLSearchParams(settings);
