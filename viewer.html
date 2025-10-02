@@ -239,6 +239,46 @@ function decimate(coords, step) {
   return out;
 }
 
+// Grid density calculation - returns grid cells as polygons
+function computeGridDensity(lats, lons, gridSize = 30) {
+  const latMin = -90, latMax = 90, lonMin = -180, lonMax = 180;
+  const latStep = (latMax - latMin) / gridSize;
+  const lonStep = (lonMax - lonMin) / gridSize;
+
+  // Initialize grid
+  const grid = Array(gridSize).fill(0).map(() => Array(gridSize).fill(0));
+
+  // Count points in each cell
+  for (let i = 0; i < lats.length; i++) {
+    const latIdx = Math.floor((lats[i] - latMin) / latStep);
+    const lonIdx = Math.floor((lons[i] - lonMin) / lonStep);
+    if (latIdx >= 0 && latIdx < gridSize && lonIdx >= 0 && lonIdx < gridSize) {
+      grid[latIdx][lonIdx]++;
+    }
+  }
+
+  // Create grid cell polygons
+  const cells = [];
+  for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+      if (grid[i][j] > 0) {
+        const lat0 = latMin + i * latStep;
+        const lat1 = lat0 + latStep;
+        const lon0 = lonMin + j * lonStep;
+        const lon1 = lon0 + lonStep;
+
+        cells.push({
+          lats: [lat0, lat0, lat1, lat1, lat0],
+          lons: [lon0, lon1, lon1, lon0, lon0],
+          count: grid[i][j]
+        });
+      }
+    }
+  }
+
+  return cells;
+}
+
 /* ============================
    Data loading
    ============================ */
@@ -294,24 +334,43 @@ function drawMap2D(i) {
   const lats = latLons.map(ll => ll[0]);
   const lons = latLons.map(ll => ll[1]);
 
-  const validators = {
-    type: 'scattergeo', mode: 'markers',
-    lat: lats, lon: lons,
-    marker: {
-      size: 4,
-      color: dens,
-      colorscale: dark ? 'Plasma' : 'Viridis',
-      showscale: true,
-      colorbar: {
-        title: 'Local Density', x: 1.02, len: 0.7,
-        titlefont: { color: dark ? '#f0f0f0' : '#0b1220' },
-        tickfont:  { color: dark ? '#f0f0f0' : '#0b1220' }
-      }
-    },
-    name: 'Validators'
-  };
+  const traces = [];
 
-  const traces = [validators];
+  // Compute grid cells
+  const gridCells = computeGridDensity(lats, lons, 30);
+
+  // Find max count for color scaling
+  const maxCount = Math.max(...gridCells.map(c => c.count));
+
+  // Add each grid cell as a filled polygon
+  for (const cell of gridCells) {
+    const intensity = cell.count / maxCount;
+
+    // Color scale from transparent -> yellow -> orange -> red
+    let fillColor;
+    if (dark) {
+      if (intensity < 0.3) fillColor = `rgba(255, 200, 0, ${0.3 + intensity})`;
+      else if (intensity < 0.7) fillColor = `rgba(255, 100, 0, ${0.4 + intensity * 0.4})`;
+      else fillColor = `rgba(220, 0, 0, ${0.6 + intensity * 0.3})`;
+    } else {
+      if (intensity < 0.3) fillColor = `rgba(255, 235, 59, ${0.4 + intensity})`;
+      else if (intensity < 0.7) fillColor = `rgba(255, 152, 0, ${0.5 + intensity * 0.3})`;
+      else fillColor = `rgba(213, 0, 0, ${0.6 + intensity * 0.3})`;
+    }
+
+    traces.push({
+      type: 'scattergeo',
+      mode: 'lines',
+      lat: cell.lats,
+      lon: cell.lons,
+      fill: 'toself',
+      fillcolor: fillColor,
+      line: { width: 0.5, color: dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' },
+      showlegend: false,
+      hovertemplate: `<b>${cell.count} validators</b><extra></extra>`,
+      name: 'Grid'
+    });
+  }
 
   if (rels.length) {
     const relLatLons = rels.map(r => xyzToLatLon(r[0], r[1], r[2]));
@@ -319,13 +378,15 @@ function drawMap2D(i) {
       type: 'scattergeo', mode: 'markers+text',
       lat: relLatLons.map(ll => ll[0]),
       lon: relLatLons.map(ll => ll[1]),
-      marker: { size: 10, color: 'red', symbol: 'diamond', line: { color: 'black', width: 1 } },
-      text: relayNames, textposition: 'top center', name: 'Info Sources'
+      marker: { size: 12, color: '#ff0066', symbol: 'diamond', line: { color: 'white', width: 2 } },
+      text: relayNames, textposition: 'top center',
+      textfont: { size: 11, color: dark ? '#fff' : '#000', family: 'Arial Black' },
+      name: 'Relays'
     });
   }
 
   const layout = {
-    ...plotlyTheme(dark, 'Geo Tracker', ''),
+    ...plotlyTheme(dark, 'Validator Geographic Distribution', ''),
     margin: { l: 15, r: 120, b: 20, t: 40 },
     geo: {
       projection: { type: SETTINGS.projection },
