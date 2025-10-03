@@ -1,0 +1,62 @@
+{
+  "snapshot_date": "2025-10-02T19:15:11Z",
+  "source": "relayscan.io",
+  "time_period": "7 days",
+  "total_payloads": 68465,
+  "relays": [
+    {
+      "name": "relay.ultrasound.money",
+      "payloads": 24544,
+      "percent": 35.85,
+      "rank": 1
+    },
+    {
+      "name": "bloxroute.max-profit.blxrbdn.com",
+      "payloads": 18329,
+      "percent": 26.77,
+      "rank": 2
+    },
+    {
+      "name": "bloxroute.regulated.blxrbdn.com",
+      "payloads": 8743,
+      "percent": 12.77,
+      "rank": 3
+    },
+    {
+      "name": "titanrelay.xyz",
+      "payloads": 6922,
+      "percent": 10.11,
+      "rank": 4
+    },
+    {
+      "name": "agnostic-relay.net",
+      "payloads": 3216,
+      "percent": 4.70,
+      "rank": 5
+    },
+    {
+      "name": "aestus.live",
+      "payloads": 2945,
+      "percent": 4.30,
+      "rank": 6
+    },
+    {
+      "name": "boost-relay.flashbots.net",
+      "payloads": 2678,
+      "percent": 3.91,
+      "rank": 7
+    },
+    {
+      "name": "relay.ethgas.com",
+      "payloads": 1057,
+      "percent": 1.54,
+      "rank": 8
+    },
+    {
+      "name": "relay.btcs.com",
+      "payloads": 31,
+      "percent": 0.05,
+      "rank": 9
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "geolocation_date": "2025-10-02",
+  "method": "IP geolocation via ipinfo.io",
+  "relays": [
+    {
+      "name": "relay.ultrasound.money",
+      "ip": "104.18.7.45",
+      "city": "San Francisco",
+      "region": "California",
+      "country": "US",
+      "coordinates": {
+        "lat": 37.7621,
+        "lon": -122.3971
+      },
+      "provider": "Cloudflare",
+      "as_number": "AS13335"
+    },
+    {
+      "name": "bloxroute.max-profit.blxrbdn.com",
+      "ip": "18.245.143.103",
+      "city": "London",
+      "region": "England",
+      "country": "GB",
+      "coordinates": {
+        "lat": 51.5085,
+        "lon": -0.1257
+      },
+      "provider": "AWS",
+      "as_number": "AS16509"
+    },
+    {
+      "name": "bloxroute.regulated.blxrbdn.com",
+      "ip": "3.165.113.107",
+      "city": "Paris",
+      "region": "Île-de-France",
+      "country": "FR",
+      "coordinates": {
+        "lat": 48.8534,
+        "lon": 2.3488
+      },
+      "provider": "AWS",
+      "as_number": "AS16509"
+    },
+    {
+      "name": "titanrelay.xyz",
+      "ip": "18.159.6.201",
+      "city": "Frankfurt am Main",
+      "region": "Hesse",
+      "country": "DE",
+      "coordinates": {
+        "lat": 50.1155,
+        "lon": 8.6842
+      },
+      "provider": "AWS",
+      "as_number": "AS16509"
+    },
+    {
+      "name": "agnostic-relay.net",
+      "ip": "3.33.234.153",
+      "city": "Seattle",
+      "region": "Washington",
+      "country": "US",
+      "coordinates": {
+        "lat": 47.6339,
+        "lon": -122.3476
+      },
+      "provider": "AWS",
+      "as_number": "AS16509"
+    },
+    {
+      "name": "aestus.live",
+      "ip": "57.128.162.97",
+      "city": "Bexley",
+      "region": "England",
+      "country": "GB",
+      "coordinates": {
+        "lat": 51.4416,
+        "lon": 0.1487
+      },
+      "provider": "OVH SAS",
+      "as_number": "AS16276"
+    },
+    {
+      "name": "boost-relay.flashbots.net",
+      "ip": "172.66.170.133",
+      "city": "San Francisco",
+      "region": "California",
+      "country": "US",
+      "coordinates": {
+        "lat": 37.7621,
+        "lon": -122.3971
+      },
+      "provider": "Cloudflare",
+      "as_number": "AS13335"
+    },
+    {
+      "name": "relay.ethgas.com",
+      "ip": "3.78.73.53",
+      "city": "Frankfurt am Main",
+      "region": "Hesse",
+      "country": "DE",
+      "coordinates": {
+        "lat": 50.1155,
+        "lon": 8.6842
+      },
+      "provider": "AWS",
+      "as_number": "AS16509"
+    },
+    {
+      "name": "relay.btcs.com",
+      "ip": "104.26.5.86",
+      "city": "San Francisco",
+      "region": "California",
+      "country": "US",
+      "coordinates": {
+        "lat": 37.7621,
+        "lon": -122.3971
+      },
+      "provider": "Cloudflare",
+      "as_number": "AS13335"
+    }
+  ]
+}
